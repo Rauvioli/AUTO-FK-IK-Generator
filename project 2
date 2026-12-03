@@ -1,0 +1,19 @@
+import maya.cmds as cmds
+
+def create_ik():
+
+    sel = cmds.ls(selection=True, type="joint")
+
+    shoulder_JNT = sel[0]
+    elbow_JNT   = sel[1]
+    wrist_JNT   = sel[2]
+
+    ik_handle = cmds.ikHandle(
+        startJoint=shoulder_JNT,
+        endEffector=wrist_JNT,
+        solver="ikRPsolver"
+    )
+
+    return ik_handle
+
+create_ik()
