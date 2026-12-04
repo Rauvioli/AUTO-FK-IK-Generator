@@ -38,27 +38,28 @@ create_ik()
 
 def create_fk():
 
-    shoulder_fk_CC = cmds.circle(normal=(1,0,0), radius = 3.0, ch=False)[0]
-    shoulder_fk_GRP = cmds.group(empty=True)
+    shoulder_fk_CC = cmds.circle(normal=(1,0,0), radius = 3.0, ch=False, name="shoulder_fk_CC")[0]
+    shoulder_fk_GRP = cmds.group(empty=True, name="shoulder_fk_GRP")
     cmds.parent(shoulder_fk_CC, shoulder_fk_GRP)
     cmds.matchTransform(shoulder_fk_GRP, shoulder_JNT)
     cmds.orientConstraint(shoulder_fk_CC, shoulder_JNT, maintainOffset=True)
 
-    elbow_fk_CC= cmds.circle(normal=(1,0,0), radius = 3.0, ch=False)[0]
-    elbow_fk_GRP = cmds.group(empty=True)
+    elbow_fk_CC= cmds.circle(normal=(1,0,0), radius = 3.0, ch=False, name="elbow_fk_CC")[0]
+    elbow_fk_GRP = cmds.group(empty=True, name="elbow_fk_GRP")
     cmds.parent(elbow_fk_CC, elbow_fk_GRP)
     cmds.matchTransform(elbow_fk_GRP, elbow_JNT)
     cmds.orientConstraint(elbow_fk_CC, elbow_JNT, maintainOffset=True)
 
-    wrist_fk_CC= cmds.circle(normal=(1,0,0), radius = 3.0, ch=False)[0]
-    wrist_fk_GRP = cmds.group(empty=True)
+    wrist_fk_CC= cmds.circle(normal=(1,0,0), radius = 3.0, ch=False, name="wrist_fk_CC")[0]
+    wrist_fk_GRP = cmds.group(empty=True, name="wrist_fk_GRP")
     cmds.parent(wrist_fk_CC, wrist_fk_GRP)
     cmds.matchTransform(wrist_fk_GRP, wrist_JNT)
     cmds.orientConstraint(wrist_fk_CC, wrist_JNT, maintainOffset=True)
 
-    cmds.parent(wrist_fk_GRP, elbow_fk_GRP)
-    cmds.parent(elbow_fk_GRP, shoulder_fk_GRP)
+    cmds.parent(wrist_fk_GRP, elbow_fk_CC)
+    cmds.parent(elbow_fk_GRP, shoulder_fk_CC)
 
     return shoulder_fk_CC, elbow_fk_CC, wrist_fk_CC
 
 create_fk()
+
