@@ -15,14 +15,22 @@ def create_ik():
     )
 
     wrist_CC = cmds.circle(normal=(1,0,0), radius = 3.0, ch=False)[0]
-    zero_out = cmds.group(empty=True)   
-    cmds.parent(wrist_CC, zero_out)
+    wrist_zero = cmds.group(empty=True)   
+    cmds.parent(wrist_CC, wrist_zero)
 
-    cmds.matchTransform(zero_out, wrist_JNT)
+    cmds.matchTransform(wrist_zero, wrist_JNT)
 
     cmds.parent(ik_handle,wrist_CC)
     cmds.orientConstraint(wrist_CC, wrist_JNT, maintainOffset=True)
 
-    return ik_handle, wrist_CC
+    elbow_CC = cmds.circle(normal=(1,0,0), radius=1.5, ch=False)[0]
+    elbow_zero = cmds.group(empty=True)
+    cmds.parent(elbow_CC, elbow_zero)
+
+    cmds.matchTransform(elbow_zero, elbow_JNT)
+
+    cmds.poleVectorConstraint(elbow_CC, ik_handle)
+
+    return ik_handle, wrist_CC, elbow_CC
 
 create_ik()
