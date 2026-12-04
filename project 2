@@ -6,7 +6,7 @@ shoulder_JNT = sel[0]
 elbow_JNT   = sel[1]
 wrist_JNT   = sel[2]
 
-def create_ik():
+def create_ik(*args):
 
     ik_handle, ik_effector = cmds.ikHandle(
         startJoint = shoulder_JNT,
@@ -34,9 +34,8 @@ def create_ik():
 
     return ik_handle, wrist_ik_CC, elbow_pv_CC
 
-create_ik()
 
-def create_fk():
+def create_fk(*args):
 
     shoulder_fk_CC = cmds.circle(normal=(1,0,0), radius = 3.0, ch=False, name="shoulder_fk_CC")[0]
     shoulder_fk_GRP = cmds.group(empty=True, name="shoulder_fk_GRP")
@@ -61,5 +60,23 @@ def create_fk():
 
     return shoulder_fk_CC, elbow_fk_CC, wrist_fk_CC
 
-create_fk()
 
+def rig_menu():
+    win_name = "Rigging_Window"
+
+    if cmds.window(win_name, exists=True):
+        cmds.deleteUI(win_name)
+
+    window = cmds.window(win_name, title="Arm Rig Tool", widthHeight=(260,130), sizeable=False)
+    cmds.columnLayout(adjustableColumn=True, rowSpacing=8, columnOffset=("both",12))
+
+    cmds.separator(height=6, style="none")
+    cmds.text(label="Select Shoulder, Elbow and Wrist Joints in that Order!:", align="center")
+    cmds.separator(height=4, style="in")
+
+    cmds.button(label="IK RIG", height=32, backgroundColor=(0.25,0.45,0.65), command=create_ik)
+    cmds.button(label="FK RIG", height=32, backgroundColor=(0.25,0.65,0.65), command=create_fk)
+
+    cmds.showWindow(window)
+
+rig_menu()
