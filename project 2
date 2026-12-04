@@ -8,12 +8,21 @@ def create_ik():
     elbow_JNT   = sel[1]
     wrist_JNT   = sel[2]
 
-    ik_handle = cmds.ikHandle(
+    ik_handle, ik_effector = cmds.ikHandle(
         startJoint=shoulder_JNT,
         endEffector=wrist_JNT,
-        solver="ikRPsolver"
+        solver="ikRPsolver"      
     )
 
-    return ik_handle
+    wrist_CC = cmds.circle(normal=(1,0,0), radius = 3.0, ch=False)[0]
+    zero_out = cmds.group(empty=True)   
+    cmds.parent(wrist_CC, zero_out)
+
+    cmds.matchTransform(zero_out, wrist_JNT)
+
+    cmds.parent(ik_handle,wrist_CC)
+    cmds.orientConstraint(wrist_CC, wrist_JNT, maintainOffset=True)
+
+    return ik_handle, wrist_CC
 
 create_ik()
