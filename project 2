@@ -9,27 +9,28 @@ def create_ik():
     wrist_JNT   = sel[2]
 
     ik_handle, ik_effector = cmds.ikHandle(
-        startJoint=shoulder_JNT,
-        endEffector=wrist_JNT,
-        solver="ikRPsolver"      
+        startJoint = shoulder_JNT,
+        endEffector = wrist_JNT,
+        solver = "ikRPsolver",
+        name = "arm_ik"
     )
 
-    wrist_CC = cmds.circle(normal=(1,0,0), radius = 3.0, ch=False)[0]
-    wrist_zero = cmds.group(empty=True)   
+    wrist_CC = cmds.circle(normal=(1,0,0), radius = 3.0, ch=False, name="wrist_CC")[0]
+    wrist_zero = cmds.group(empty=True, name="wrist_GRP")   
     cmds.parent(wrist_CC, wrist_zero)
 
     cmds.matchTransform(wrist_zero, wrist_JNT)
 
     cmds.parent(ik_handle,wrist_CC)
-    cmds.orientConstraint(wrist_CC, wrist_JNT, maintainOffset=True)
+    cmds.orientConstraint(wrist_CC, wrist_JNT, maintainOffset=True, name="wrist_orientConstraint")
 
-    elbow_CC = cmds.circle(normal=(1,0,0), radius=1.5, ch=False)[0]
-    elbow_zero = cmds.group(empty=True)
+    elbow_CC = cmds.circle(normal=(1,0,0), radius=1.5, ch=False, name="elbow_CC")[0]
+    elbow_zero = cmds.group(empty=True, name="elbow_GRP")
     cmds.parent(elbow_CC, elbow_zero)
 
     cmds.matchTransform(elbow_zero, elbow_JNT)
 
-    cmds.poleVectorConstraint(elbow_CC, ik_handle)
+    cmds.poleVectorConstraint(elbow_CC, ik_handle, name = "arm_PV")
 
     return ik_handle, wrist_CC, elbow_CC
 
