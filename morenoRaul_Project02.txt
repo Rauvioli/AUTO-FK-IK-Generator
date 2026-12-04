@@ -1,0 +1,92 @@
+import maya.cmds as cmds
+
+win_name = "Rigging_Window"
+
+sel = cmds.ls(selection=True, type="joint")
+
+shoulder_JNT = sel[0]
+elbow_JNT   = sel[1]
+wrist_JNT   = sel[2]
+
+def create_ik(*args):
+
+    ik_handle, ik_effector = cmds.ikHandle(
+        startJoint = shoulder_JNT,
+        endEffector = wrist_JNT,
+        solver = "ikRPsolver",
+        name = "arm_ik"
+    )
+
+    wrist_ik_CC = cmds.circle(normal=(1,0,0), radius = 3.0, ch=False, name="IK_CC")[0]
+    wrist_ik_GRP = cmds.group(empty=True, name="IK_GRP")   
+    cmds.parent(wrist_ik_CC, wrist_ik_GRP)
+
+    cmds.matchTransform(wrist_ik_GRP, wrist_JNT)
+
+    cmds.parent(ik_handle,wrist_ik_CC)
+    cmds.orientConstraint(wrist_ik_CC, wrist_JNT, maintainOffset=True, name="wrist_orientConstraint")
+
+    elbow_pv_CC = cmds.circle(normal=(1,0,0), radius=1.5, ch=False, name="elbow_CC")[0]
+    elbow_zero = cmds.group(empty=True, name="elbow_GRP")
+    cmds.parent(elbow_pv_CC, elbow_zero)
+
+    cmds.matchTransform(elbow_zero, elbow_JNT)
+
+    cmds.poleVectorConstraint(elbow_pv_CC, ik_handle, name = "arm_PV")
+
+    if cmds.window(win_name, exists=True):
+        cmds.deleteUI(win_name)
+
+    return ik_handle, wrist_ik_CC, elbow_pv_CC
+
+
+def create_fk(*args):
+
+    shoulder_fk_CC = cmds.circle(normal=(1,0,0), radius = 3.0, ch=False, name="shoulder_fk_CC")[0]
+    shoulder_fk_GRP = cmds.group(empty=True, name="shoulder_fk_GRP")
+    cmds.parent(shoulder_fk_CC, shoulder_fk_GRP)
+    cmds.matchTransform(shoulder_fk_GRP, shoulder_JNT)
+    cmds.orientConstraint(shoulder_fk_CC, shoulder_JNT, maintainOffset=True)
+
+    elbow_fk_CC= cmds.circle(normal=(1,0,0), radius = 3.0, ch=False, name="elbow_fk_CC")[0]
+    elbow_fk_GRP = cmds.group(empty=True, name="elbow_fk_GRP")
+    cmds.parent(elbow_fk_CC, elbow_fk_GRP)
+    cmds.matchTransform(elbow_fk_GRP, elbow_JNT)
+    cmds.orientConstraint(elbow_fk_CC, elbow_JNT, maintainOffset=True)
+
+    wrist_fk_CC= cmds.circle(normal=(1,0,0), radius = 3.0, ch=False, name="wrist_fk_CC")[0]
+    wrist_fk_GRP = cmds.group(empty=True, name="wrist_fk_GRP")
+    cmds.parent(wrist_fk_CC, wrist_fk_GRP)
+    cmds.matchTransform(wrist_fk_GRP, wrist_JNT)
+    cmds.orientConstraint(wrist_fk_CC, wrist_JNT, maintainOffset=True)
+
+    cmds.parent(wrist_fk_GRP, elbow_fk_CC)
+    cmds.parent(elbow_fk_GRP, shoulder_fk_CC)
+
+    if cmds.window(win_name, exists=True):
+        cmds.deleteUI(win_name)
+
+    return shoulder_fk_CC, elbow_fk_CC, wrist_fk_CC
+
+def rig_finale():
+
+    cmds.parent()
+
+def rig_menu():
+
+    if cmds.window(win_name, exists=True):
+        cmds.deleteUI(win_name)
+
+    window = cmds.window(win_name, title="Arm Rig Tool", widthHeight=(260,130), sizeable=False)
+    cmds.columnLayout(adjustableColumn=True, rowSpacing=8, columnOffset=("both",12))
+
+    cmds.separator(height=6, style="none")
+    cmds.text(label="Select Shoulder, Elbow and Wrist:", align="center")
+    cmds.separator(height=4, style="in")
+
+    cmds.button(label="IK RIG", height=32, backgroundColor=(0.25,0.45,0.65), command=create_ik)
+    cmds.button(label="FK RIG", height=32, backgroundColor=(0.25,0.65,0.65), command=create_fk)
+
+    cmds.showWindow(window)
+
+rig_menu()
