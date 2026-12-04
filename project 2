@@ -1,5 +1,7 @@
 import maya.cmds as cmds
 
+win_name = "Rigging_Window"
+
 sel = cmds.ls(selection=True, type="joint")
 
 shoulder_JNT = sel[0]
@@ -32,6 +34,9 @@ def create_ik(*args):
 
     cmds.poleVectorConstraint(elbow_pv_CC, ik_handle, name = "arm_PV")
 
+    if cmds.window(win_name, exists=True):
+        cmds.deleteUI(win_name)
+
     return ik_handle, wrist_ik_CC, elbow_pv_CC
 
 
@@ -58,11 +63,16 @@ def create_fk(*args):
     cmds.parent(wrist_fk_GRP, elbow_fk_CC)
     cmds.parent(elbow_fk_GRP, shoulder_fk_CC)
 
+    if cmds.window(win_name, exists=True):
+        cmds.deleteUI(win_name)
+
     return shoulder_fk_CC, elbow_fk_CC, wrist_fk_CC
 
+def rig_finale():
+
+    cmds.parent()
 
 def rig_menu():
-    win_name = "Rigging_Window"
 
     if cmds.window(win_name, exists=True):
         cmds.deleteUI(win_name)
@@ -71,7 +81,7 @@ def rig_menu():
     cmds.columnLayout(adjustableColumn=True, rowSpacing=8, columnOffset=("both",12))
 
     cmds.separator(height=6, style="none")
-    cmds.text(label="Select Shoulder, Elbow and Wrist Joints in that Order!:", align="center")
+    cmds.text(label="Select Shoulder, Elbow and Wrist:", align="center")
     cmds.separator(height=4, style="in")
 
     cmds.button(label="IK RIG", height=32, backgroundColor=(0.25,0.45,0.65), command=create_ik)
